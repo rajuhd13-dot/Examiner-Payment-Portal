@@ -708,6 +708,7 @@ export default function App() {
               lang={lang} 
               availablePrograms={availablePrograms}
               isFormActive={isFormActive()}
+              existingSubmissions={submissions}
               formSettings={formSettings}
             />
           </div>

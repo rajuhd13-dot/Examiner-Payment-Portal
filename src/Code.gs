@@ -289,6 +289,28 @@ function doPost(e) {
     if (submission) {
       var win = submission.activeWindow || 'Window A';
       var sheetName = win === 'Window B' ? 'Payment List - Window B' : 'Payment List - Window A';
+      
+      // UNIQUE CHECK: Prevent duplicate registrations for the same person (based on T-PIN)
+      if (submission.tPin) {
+        var sheetNamesToCheck = ['Payment List - Window A', 'Payment List - Window B', 'Payment List'];
+        for (var sIdx = 0; sIdx < sheetNamesToCheck.length; sIdx++) {
+          var checkSheet = ss.getSheetByName(sheetNamesToCheck[sIdx]);
+          if (!checkSheet) continue;
+          var lastR = checkSheet.getLastRow();
+          if (lastR > 1) {
+            var tPinCol = checkSheet.getRange(2, 4, lastR - 1, 1).getValues();
+            for (var rIndex = 0; rIndex < tPinCol.length; rIndex++) {
+              if (tPinCol[rIndex][0].toString().trim().toUpperCase() === submission.tPin.toString().trim().toUpperCase()) {
+                return ContentService.createTextOutput(JSON.stringify({ 
+                  status: "error", 
+                  message: "Duplicate registration detected: An entry with T-PIN '" + submission.tPin + "' already exists in our records." 
+                })).setMimeType(ContentService.MimeType.JSON);
+              }
+            }
+          }
+        }
+      }
+
       var sheet = ss.getSheetByName(sheetName);
       if (!sheet) {
         sheet = ss.insertSheet(sheetName);

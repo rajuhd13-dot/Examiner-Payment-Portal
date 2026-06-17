@@ -450,6 +450,7 @@ export default function AdminPanel({
                     lang={lang} 
                     availablePrograms={availablePrograms}
                     isFormActive={true}
+                    existingSubmissions={submissions}
                     formSettings={formSettings}
                   />
                 </div>

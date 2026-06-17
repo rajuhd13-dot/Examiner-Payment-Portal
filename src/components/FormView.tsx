@@ -11,6 +11,7 @@ interface FormViewProps {
   lang: 'en' | 'bn';
   availablePrograms: string[];
   isFormActive?: boolean;
+  existingSubmissions?: Submission[];
   formSettings?: {
     alwaysActive: boolean;
     period1Start: number;
@@ -25,6 +26,7 @@ export default function FormView({
   lang, 
   availablePrograms,
   isFormActive = true,
+  existingSubmissions = [],
   formSettings
 }: FormViewProps) {
   // Form values
@@ -43,6 +45,7 @@ export default function FormView({
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [isSuccess, setIsSuccess] = useState(false);
   const [submittedData, setSubmittedData] = useState<any>(null);
+  const [duplicateError, setDuplicateError] = useState<string | null>(null);
 
   // Institution suggestions
   const commonInstitutions = [
@@ -97,7 +100,8 @@ export default function FormView({
       required: 'Required',
       invalidEmail: 'Please enter a valid email address',
       invalidPhone: 'Must be an 11-digit Bangladeshi number starting with 01',
-      invalidTPin: 'PIN has to be alphanumeric (e.g., T-1234 or E998)'
+      invalidTPin: 'PIN has to be alphanumeric (e.g., T-1234 or E998)',
+      duplicateEntry: 'Error: You have already registered with this T-PIN or Email.'
     },
     bn: {
       personalInfo: 'ব্যক্তিগত তথ্য',
@@ -133,7 +137,8 @@ export default function FormView({
       required: 'আবশ্যক',
       invalidEmail: 'সঠিক ইমেইল এড্রেস লিখুন',
       invalidPhone: '০১ দিয়ে শুরু হওয়া ১১ ডিজিটের বাংলাদেশি নম্বর হতে হবে',
-      invalidTPin: 'অবশ্যই ইংরেজি অক্ষরের কোড হতে হবে (যেমন: T-1234)'
+      invalidTPin: 'অবশ্যই ইংরেজি অক্ষরের কোড হতে হবে (যেমন: T-1234)',
+      duplicateEntry: 'ত্রুটি: আপনি ইতিমধ্যেই এই টি-পিন বা ইমেইল ব্যবহার করে আবেদন করেছেন।'
     }
   };
 
@@ -194,6 +199,7 @@ export default function FormView({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setDuplicateError(null);
     
     // Touch all fields to show errors if any
     const allTouched = {
@@ -208,6 +214,17 @@ export default function FormView({
     setTouched(allTouched);
 
     if (!isFormValid) {
+      return;
+    }
+
+    // Check for duplicate registration locally
+    const isDuplicate = existingSubmissions.some(
+      sub => sub.tPin.toUpperCase() === tPin.trim().toUpperCase() || 
+             sub.email.toLowerCase() === email.trim().toLowerCase()
+    );
+
+    if (isDuplicate) {
+      setDuplicateError(curr.duplicateEntry);
       return;
     }
 
@@ -738,6 +755,13 @@ export default function FormView({
 
             {/* Error notifications & Submit button */}
             <div className="pt-2 space-y-4">
+              {duplicateError && (
+                <div className="bg-rose-50 border border-rose-200 text-rose-800 p-3.5 rounded-xl text-sm flex gap-2.5 animate-bounce">
+                  <AlertCircle className="shrink-0 text-rose-500" size={18} />
+                  <span className="font-bold">{duplicateError}</span>
+                </div>
+              )}
+
               {!isFormValid && (touched.email || touched.tPin || touched.fullName || touched.institution || touched.nagadNumber || touched.mobileNumber) && (
                 <div className="bg-rose-50 border border-rose-100/80 text-rose-800 p-3 rounded-xl text-xs flex gap-2.5">
                   <AlertCircle className="shrink-0 text-rose-500" size={16} />
