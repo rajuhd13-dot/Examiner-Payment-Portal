@@ -1,0 +1,6 @@
+{
+  "name": "Examiner Payment Portal",
+  "description": "An online portal for examiners to submit payment details and manage evaluation claims",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
